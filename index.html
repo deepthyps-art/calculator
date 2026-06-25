@@ -6,23 +6,65 @@
   <title>Calculator</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #f0f0f0; font-family: Arial, sans-serif; }
-    .calculator { background: #222; border-radius: 16px; padding: 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.3); width: 320px; }
-    .display { background: #333; color: #fff; font-size: 2.5rem; text-align: right; padding: 20px; border-radius: 8px; margin-bottom: 16px; min-height: 80px; word-break: break-all; }
+    :root {
+      --bg: #f0f0f0;
+      --calc-bg: #222;
+      --display-bg: #333;
+      --display-color: #fff;
+      --btn-bg: #444;
+      --btn-hover: #555;
+      --btn-color: #fff;
+      --op-bg: #f08;
+      --op-hover: #f26;
+      --eq-bg: #4caf50;
+      --eq-hover: #43a047;
+      --clear-bg: #e53935;
+      --clear-hover: #d32f2f;
+      --shadow: rgba(0,0,0,0.3);
+      --toggle-bg: #444;
+    }
+    [data-theme="light"] {
+      --bg: #222;
+      --calc-bg: #f0f0f0;
+      --display-bg: #fff;
+      --display-color: #222;
+      --btn-bg: #e0e0e0;
+      --btn-hover: #d0d0d0;
+      --btn-color: #222;
+      --op-bg: #d63384;
+      --op-hover: #c2185b;
+      --eq-bg: #28a745;
+      --eq-hover: #218838;
+      --clear-bg: #dc3545;
+      --clear-hover: #c82333;
+      --shadow: rgba(0,0,0,0.1);
+      --toggle-bg: #e0e0e0;
+    }
+    body { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: var(--bg); font-family: Arial, sans-serif; transition: background 0.3s; }
+    .calculator { background: var(--calc-bg); border-radius: 16px; padding: 20px; box-shadow: 0 8px 32px var(--shadow); width: 320px; transition: background 0.3s, box-shadow 0.3s; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .title { font-size: 1.5rem; font-weight: bold; color: var(--display-color); }
+    .theme-toggle { background: var(--toggle-bg); color: var(--btn-color); border: none; border-radius: 8px; padding: 8px 16px; font-size: 1rem; cursor: pointer; transition: 0.15s; }
+    .theme-toggle:hover { opacity: 0.8; }
+    .display { background: var(--display-bg); color: var(--display-color); font-size: 2.5rem; text-align: right; padding: 20px; border-radius: 8px; margin-bottom: 16px; min-height: 80px; word-break: break-all; transition: background 0.3s, color 0.3s; }
     .buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    button { padding: 20px; font-size: 1.3rem; border: none; border-radius: 8px; cursor: pointer; background: #444; color: #fff; transition: 0.15s; }
-    button:hover { background: #555; }
+    button { padding: 20px; font-size: 1.3rem; border: none; border-radius: 8px; cursor: pointer; background: var(--btn-bg); color: var(--btn-color); transition: 0.15s; }
+    button:hover { background: var(--btn-hover); }
     button:active { transform: scale(0.95); }
-    .op { background: #f08; }
-    .op:hover { background: #f26; }
-    .eq { background: #4caf50; grid-column: span 2; }
-    .eq:hover { background: #43a047; }
-    .clear { background: #e53935; }
-    .clear:hover { background: #d32f2f; }
+    .op { background: var(--op-bg); }
+    .op:hover { background: var(--op-hover); }
+    .eq { background: var(--eq-bg); grid-column: span 2; }
+    .eq:hover { background: var(--eq-hover); }
+    .clear { background: var(--clear-bg); }
+    .clear:hover { background: var(--clear-hover); }
   </style>
 </head>
 <body>
   <div class="calculator">
+    <div class="header">
+      <span class="title">Calculator</span>
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙 Dark</button>
+    </div>
     <div class="display" id="display">0</div>
     <div class="buttons">
       <button class="clear" onclick="clearAll()">C</button>
@@ -49,6 +91,12 @@
   </div>
   <script>
     const display = document.getElementById('display');
+    const themeToggle = document.getElementById('themeToggle');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const savedTheme = localStorage.getItem('theme') || (prefersDark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    updateToggleText(savedTheme);
+
     function append(val) {
       if (display.textContent === '0' && val !== '.' && val !== '(' && val !== ')') display.textContent = val;
       else display.textContent += val;
@@ -58,6 +106,16 @@
     function calculate() {
       try { display.textContent = Function('"use strict"; return (' + display.textContent + ')')(); }
       catch { display.textContent = 'Error'; }
+    }
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      updateToggleText(next);
+    }
+    function updateToggleText(theme) {
+      themeToggle.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
     }
   </script>
 </body>
